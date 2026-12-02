@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خيرات البستان - خضار وفواكه طازجة لباب بيتك</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f8faf9; color: #1e293b; }
+        .navbar { background-color: #15803d; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .hero-banner { background: linear-gradient(135deg, #166534 0%, #22c55e 100%); color: white; border-radius: 16px; padding: 2.5rem 1.5rem; margin-top: 1.5rem; }
+        .category-btn { border-radius: 50px; padding: 8px 20px; font-weight: 600; border: 2px solid #15803d; color: #15803d; background: white; transition: all 0.2s; }
+        .category-btn.active, .category-btn:hover { background: #15803d; color: white; }
+        .product-card { border: none; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.2s; background: white; }
+        .product-card:hover { transform: translateY(-5px); }
+        .product-img { height: 180px; object-fit: cover; width: 100%; }
+        .price-tag { color: #15803d; font-weight: 800; font-size: 1.2rem; }
+        .cart-float-btn { position: fixed; bottom: 20px; left: 20px; z-index: 1000; background-color: #15803d; color: white; border-radius: 50px; padding: 12px 24px; box-shadow: 0 6px 20px rgba(21, 128, 61, 0.4); font-weight: bold; border: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-4" href="#">🌿 خيرات البستان</a>
+            <button class="btn btn-light text-success fw-bold rounded-pill px-3" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
+                🛒 السلة (<span id="nav-cart-count">0</span>)
+            </button>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="hero-banner text-center">
+            <h1 class="fw-bold mb-2">خضار وفواكه طازجة من البستان لباب بيتك 🚚</h1>
+            <p class="mb-0 fs-5 opacity-90">توصيل سريع يومي • الدفع كاش عند الاستلام • جودة مضمونة 100%</p>
+        </div>
+
+        <div class="d-flex gap-2 overflow-auto py-4 justify-content-md-center">
+            <button class="category-btn active" onclick="filterProducts('all', this)">الكل</button>
+            <button class="category-btn" onclick="filterProducts('خضار', this)">🍅 خضار طازجة</button>
+            <button class="category-btn" onclick="filterProducts('فواكه', this)">🍎 فواكه موسمية</button>
+            <button class="category-btn" onclick="filterProducts('ورقيات', this)">🌿 ورقيات وأعشاب</button>
+            <button class="category-btn" onclick="filterProducts('سلات', this)">🧺 سلات التوفير</button>
+        </div>
+
+        <div class="row g-4" id="products-grid">
+            <p class="text-center text-muted">جاري تحميل المنتجات الطازجة...</p>
+        </div>
+    </div>
+
+    <button class="cart-float-btn d-md-none" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
+        🛒 عرض السلة (<span id="float-cart-count">0</span>) - <span id="float-cart-total">0</span> ل.س
+    </button>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="cartOffcanvas">
+        <div class="offcanvas-header bg-success text-white">
+            <h5 class="offcanvas-title fw-bold">🛒 سلة مشترياتك</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div id="cart-items" class="flex-grow-1 overflow-auto">
+                <p class="text-muted text-center mt-5">السلة فارغة حالياً.. أضف بعض الخضار الطازجة!</p>
+            </div>
+            
+            <div class="border-top pt-3 mt-3">
+                <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
+                    <span>المجموع الكلي:</span>
+                    <span class="text-success"><span id="cart-total">0</span> ل.س</span>
+                </div>
+
+                <form id="checkout-form">
+                    <input type="text" id="cust-name" class="form-control mb-2" placeholder="الاسم الكامل" required>
+                    <input type="tel" id="cust-phone" class="form-control mb-2" placeholder="رقم الموبايل (واتساب)" required>
+                    <input type="text" id="cust-address" class="form-control mb-2" placeholder="العنوان بالتفصيل (المنطقة، الشارع، البناء)" required>
+                    <select id="cust-time" class="form-select mb-3">
+                        <option value="صباحي (10 ص - 2 ظ)">وقت التوصيل: صباحي (10 ص - 2 ظ)</option>
+                        <option value="مسائي (4 م - 8 م)">وقت التوصيل: مسائي (4 م - 8 م)</option>
+                    </select>
+                    <button type="submit" id="submit-btn" class="btn btn-success w-100 py-2 fw-bold fs-5 rounded-pill">
+                        تأكيد الطلب (دفع عند الاستلام) ✅
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-mzb0Sx3FBQRBwVuDI1up6GCX3Ah6NbI",
+            authDomain: "khayrat-albustan.firebaseapp.com",
+            projectId: "khayrat-albustan",
+            storageBucket: "khayrat-albustan.firebasestorage.app",
+            messagingSenderId: "206133717769",
+            appId: "1:206133717769:web:050b5c9c67be476eed01d8",
+            measurementId: "G-R872B6YRBG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let allProducts = [];
+        let currentFilter = 'all';
+        let cart = [];
+
+        // جلب المنتجات من قاعدة البيانات لحظياً
+        onSnapshot(collection(db, "products"), (snapshot) => {
+            allProducts = [];
+            snapshot.forEach((doc) => {
+                allProducts.push({ id: doc.id, ...doc.data() });
+            });
+            renderProducts();
+        });
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+            const filtered = currentFilter === 'all' ? allProducts : allProducts.filter(p => p.category === currentFilter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<p class="text-center text-muted my-5">لا يوجد أصناف مضافة في هذا القسم حالياً.</p>';
+                return;
+            }
+
+            filtered.forEach(p => {
+                grid.innerHTML += `
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="card product-card h-100">
+                            <img src="${p.img}" class="product-img" alt="${p.name}">
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <h5 class="card-title fw-bold fs-6 mb-1">${p.name}</h5>
+                                    <p class="text-muted small mb-2">السعر لكل: ${p.unit}</p>
+                                </div>
+                                <div>
+                                    <div class="price-tag mb-2">${Number(p.price).toLocaleString()} ل.س</div>
+                                    <button class="btn btn-outline-success w-100 fw-bold rounded-pill" onclick="addToCart('${p.id}')">
+                                        + أضف للسلة
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.filterProducts = (category, btn) => {
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = category;
+            renderProducts();
+        };
+
+        window.addToCart = (id) => {
+            const product = allProducts.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.qty += 1;
+            else cart.push({ ...product, qty: 1 });
+            updateCartUI();
+        };
+
+        window.changeQty = (id, delta) => {
+            const item = cart.find(i => i.id === id);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+            updateCartUI();
+        };
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            let total = 0, count = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center mt-5">السلة فارغة حالياً.. أضف بعض الخضار الطازجة!</p>';
+            } else {
+                container.innerHTML = '';
+                cart.forEach(item => {
+                    total += item.price * item.qty;
+                    count += item.qty;
+                    container.innerHTML += `
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                            <div>
+                                <div class="fw-bold">${item.name}</div>
+                                <small class="text-muted">${Number(item.price).toLocaleString()} ل.س × ${item.qty} (${item.unit})</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="changeQty('${item.id}', -0.5)">-</button>
+                                <span class="fw-bold">${item.qty}</span>
+                                <button class="btn btn-sm btn-outline-success" onclick="changeQty('${item.id}', 0.5)">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('nav-cart-count').innerText = count;
+            document.getElementById('float-cart-count').innerText = count;
+            document.getElementById('float-cart-total').innerText = total.toLocaleString();
+            document.getElementById('cart-total').innerText = total.toLocaleString();
+        }
+
+        // إرسال الطلب وحفظه في قاعدة البيانات
+        document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (cart.length === 0) return alert('السلة فارغة!');
+
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.innerText = "جاري إرسال الطلب...";
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            await addDoc(collection(db, "orders"), {
+                customerName: document.getElementById('cust-name').value,
+                phone: document.getElementById('cust-phone').value,
+                address: document.getElementById('cust-address').value,
+                deliveryTime: document.getElementById('cust-time').value,
+                items: cart.map(i => ({ name: i.name, qty: i.qty, unit: i.unit, price: i.price })),
+                total: total,
+                createdAt: serverTimestamp()
+            });
+
+            alert('تم استلام طلبك بنجاح! رح نتواصل معك قريباً لتأكيد التوصيل 🚚');
+            cart = [];
+            updateCartUI();
+            e.target.reset();
+            btn.disabled = false;
+            btn.innerText = "تأكيد الطلب (دفع عند الاستلام) ✅";
+        });
+    </script>
+</body>
+</html>
